@@ -11,3 +11,4 @@ python src/01_clean.py
 python src/02_forecast.py
 python src/03_inventory.py
 python src/04_charts.py
+python src/05_powerbi_export.py

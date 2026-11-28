@@ -1,0 +1,14 @@
+Check,Expected
+Total revenue (FactWeeklySales),9239387.33
+Total units (FactWeeklySales),5043761
+Products,3878
+Weeks,52
+A / B / C products,843/974/2061
+WAPE 4-week MA,45.1%
+Bias 4-week MA,-14.8%
+WAPE Holt (damped),42.6%
+Bias Holt (damped),-17.9%
+WAPE Naive,57.3%
+Bias Naive,-6.8%
+WAPE SES,43.6%
+Bias SES,-20.5%

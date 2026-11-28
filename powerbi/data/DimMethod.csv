@@ -1,0 +1,5 @@
+Method,MethodOrder,MethodLong
+Naive,1,Repeat last week
+4-week MA,2,Average of last 4 weeks
+SES,3,Simple exponential smoothing
+Holt (damped),4,Holt with damped trend
