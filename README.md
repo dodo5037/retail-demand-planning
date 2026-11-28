@@ -17,6 +17,22 @@ Weekly demand forecasting and safety-stock planning on **541,909 real transactio
 | ABC-XYZ | 576 of 843 A items have **erratic demand (Z)**, so they need planner review, not just a formula |
 | Inventory policy | Safety stock and reorder point for the 20 top products at 98% / 95% / 90% service levels by class |
 
+## Power BI dashboard
+
+The same results as a 3-page Power BI report (`powerbi/RetailDemandPlanning.pbip`, saved as a Power BI Project so the model and report are text files in git):
+
+- **Data model:** star schema with weekly sales and forecast-backtest facts; product, method and date dimensions; Power Query loading with typed columns.
+- **DAX measures:** WAPE, bias and error vs naive.
+- **Pages:** Overview, Forecast accuracy, Inventory policy.
+- **Reconciled:** every headline number in the report matches the Python output: revenue £9,239,387.33, 3,878 products, A/B/C 843/974/2,061, and WAPE and bias for all 4 methods. Checks: `powerbi/data/expected_values.csv` and `powerbi/BUILD_REPORT.md`.
+- **Data issue found while building it:** 107 product codes differ only by letter case (e.g. `85123A` and `85123a`). Power BI compares text without case, so a case-safe product key keeps them as separate products.
+
+![Overview](powerbi/screenshots/01_overview.png)
+![Forecast accuracy](powerbi/screenshots/02_forecast_accuracy.png)
+![Inventory policy](powerbi/screenshots/03_inventory_policy.png)
+
+To open it: run `python src/05_powerbi_export.py`, open the .pbip in Power BI Desktop (Windows), set the `DataFolder` parameter to your `powerbi/data` path (Transform data → Edit parameters), then click Refresh.
+
 ## What it does
 
 1. **Clean** (`src/01_clean.py`): removes cancelled invoices, the orders they cancelled (matched by customer, product and quantity, otherwise a cancelled 80,995-unit order would count as demand), zero/negative quantities and prices, non-product codes (postage, fees, adjustments), and the partial first/last week. Every rule logs how many rows it removed.

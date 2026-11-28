@@ -1,0 +1,74 @@
+/// Backtest: actual vs forecast for the top 20 products x 12 weeks x 4 methods (960 rows).
+table FactForecastBacktest
+	lineageTag: 7d31649b-dd2d-453d-a704-a7b9cae62f9e
+
+	column StockCode
+		dataType: string
+		lineageTag: e46cda30-3d99-46d6-b9fb-90fe18220643
+		summarizeBy: none
+		sourceColumn: StockCode
+
+	/// Case-safe product key (see FactWeeklySales[ProductKey]).
+	column ProductKey
+		dataType: string
+		isHidden
+		lineageTag: 527d9481-0703-4a24-865d-855e659bda9f
+		summarizeBy: none
+		sourceColumn: ProductKey
+
+	column WeekStart
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: a8f7fdc0-8a48-4194-9761-573ad6ed8121
+		summarizeBy: none
+		sourceColumn: WeekStart
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Method
+		dataType: string
+		lineageTag: 9ee9c21e-c9ae-41cc-b336-4f7adb00b380
+		summarizeBy: none
+		sourceColumn: Method
+
+	column Actual
+		dataType: int64
+		formatString: #,0
+		lineageTag: b8f89c4c-2e6b-41c2-8a1a-78aeee496c5c
+		summarizeBy: sum
+		sourceColumn: Actual
+
+	/// Kept as decimal: SES and Holt forecasts are fractional, and rounding them would shift bias away from the Python results.
+	column Forecast
+		dataType: double
+		formatString: #,0.0
+		lineageTag: 288cdbf4-3d32-4140-8e91-7dc1446d5237
+		summarizeBy: sum
+		sourceColumn: Forecast
+
+	column AbsError
+		dataType: double
+		formatString: #,0.0
+		lineageTag: c7073294-a87d-4e6d-a058-101efbe3f4e3
+		summarizeBy: sum
+		sourceColumn: AbsError
+
+	column Error
+		dataType: double
+		formatString: #,0.0
+		lineageTag: 66f3d756-cb8f-4d5d-b283-1250d7f2492b
+		summarizeBy: sum
+		sourceColumn: Error
+
+	partition FactForecastBacktest = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "\FactForecastBacktest.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    #"Promoted headers" = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    #"Changed types" = Table.TransformColumnTypes(#"Promoted headers", {{"StockCode", type text}, {"WeekStart", type date}, {"Method", type text}, {"Actual", Int64.Type}, {"Forecast", type number}, {"AbsError", type number}, {"Error", type number}}, "en-US"),
+				    #"Removed blank rows" = Table.SelectRows(#"Changed types", each [StockCode] <> null and [StockCode] <> ""),
+				    #"Added case-safe ProductKey" = Table.AddColumn(#"Removed blank rows", "ProductKey", each if [StockCode] <> Text.Upper([StockCode]) then Text.Upper([StockCode]) & " (lc)" else [StockCode], type text)
+				in
+				    #"Added case-safe ProductKey"
+

@@ -1,0 +1,53 @@
+/// Units and revenue per product per week (201,656 rows).
+table FactWeeklySales
+	lineageTag: 59c98957-9ab1-46a9-a85d-8a8eff1805ac
+
+	column StockCode
+		dataType: string
+		lineageTag: 35db32e0-9ace-475f-a10f-4bd24791eb25
+		summarizeBy: none
+		sourceColumn: StockCode
+
+	/// Case-safe product key. Power BI compares text case-insensitively, so codes like 85123a get the suffix " (lc)" to keep them separate from 85123A.
+	column ProductKey
+		dataType: string
+		isHidden
+		lineageTag: 7ad8d15a-ab18-47c3-8c7a-bcb8f6622053
+		summarizeBy: none
+		sourceColumn: ProductKey
+
+	column WeekStart
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 35087766-1557-467b-8612-94fce8d83076
+		summarizeBy: none
+		sourceColumn: WeekStart
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Units
+		dataType: int64
+		formatString: #,0
+		lineageTag: d0c7590b-6db0-4fb3-b837-a548648d2983
+		summarizeBy: sum
+		sourceColumn: Units
+
+	column Revenue
+		dataType: double
+		formatString: #,0.00
+		lineageTag: be5bfc27-6bd4-4c1f-98ba-818d36e36793
+		summarizeBy: sum
+		sourceColumn: Revenue
+
+	partition FactWeeklySales = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "\FactWeeklySales.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    #"Promoted headers" = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    #"Changed types" = Table.TransformColumnTypes(#"Promoted headers", {{"StockCode", type text}, {"WeekStart", type date}, {"Units", Int64.Type}, {"Revenue", type number}}, "en-US"),
+				    #"Removed blank rows" = Table.SelectRows(#"Changed types", each [StockCode] <> null and [StockCode] <> ""),
+				    #"Added case-safe ProductKey" = Table.AddColumn(#"Removed blank rows", "ProductKey", each if [StockCode] <> Text.Upper([StockCode]) then Text.Upper([StockCode]) & " (lc)" else [StockCode], type text)
+				in
+				    #"Added case-safe ProductKey"
+

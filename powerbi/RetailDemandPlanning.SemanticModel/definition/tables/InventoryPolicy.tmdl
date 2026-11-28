@@ -1,0 +1,102 @@
+/// Safety stock and reorder point for the top 20 products (20 rows).
+table InventoryPolicy
+	lineageTag: a50d0115-9697-411f-9bab-c840f0c03fc7
+
+	column StockCode
+		dataType: string
+		lineageTag: 6da7bec4-eb84-4758-9a55-b98b3d4ef53a
+		summarizeBy: none
+		sourceColumn: StockCode
+
+	/// Case-safe product key (see FactWeeklySales[ProductKey]).
+	column ProductKey
+		dataType: string
+		isHidden
+		lineageTag: ce14e3ca-9b10-451b-8ba4-501b579a4c0d
+		summarizeBy: none
+		sourceColumn: ProductKey
+
+	column Description
+		dataType: string
+		lineageTag: 1635a4db-a3c3-433d-ae41-2fa08967373e
+		summarizeBy: none
+		sourceColumn: Description
+
+	column ABC
+		dataType: string
+		lineageTag: 1489370b-7811-4c55-9943-8e97050404a0
+		summarizeBy: none
+		sourceColumn: ABC
+
+	column XYZ
+		dataType: string
+		lineageTag: 5094f578-9379-438e-ad57-6cddcb194c2d
+		summarizeBy: none
+		sourceColumn: XYZ
+
+	column method
+		dataType: string
+		lineageTag: 0d7cb86f-b6ac-4692-a008-02c3e5028131
+		summarizeBy: none
+		sourceColumn: method
+
+	column WAPE
+		dataType: double
+		formatString: 0.0%
+		lineageTag: 8e5538da-08b0-4d5b-ae20-4c4932efcfa3
+		summarizeBy: none
+		sourceColumn: WAPE
+
+	column forecast_per_week
+		dataType: int64
+		formatString: #,0
+		lineageTag: f0abd5f3-184d-4ad7-b02c-e421f484390d
+		summarizeBy: none
+		sourceColumn: forecast_per_week
+
+	column error_std
+		dataType: int64
+		formatString: #,0
+		lineageTag: e5ad5717-1308-4994-ac22-088d842a6f2a
+		summarizeBy: none
+		sourceColumn: error_std
+
+	column service_level
+		dataType: double
+		formatString: 0%
+		lineageTag: e2a016a8-3c82-4c23-ba60-9a53b859e625
+		summarizeBy: none
+		sourceColumn: service_level
+
+	column z
+		dataType: double
+		formatString: 0.00
+		lineageTag: 57913dc5-d849-4167-ae56-2d663970eb34
+		summarizeBy: none
+		sourceColumn: z
+
+	column safety_stock
+		dataType: int64
+		formatString: #,0
+		lineageTag: 417d0ec6-419f-4c86-9817-2fd5d4c636d7
+		summarizeBy: none
+		sourceColumn: safety_stock
+
+	column reorder_point
+		dataType: int64
+		formatString: #,0
+		lineageTag: 4bbb0efb-880c-4ea4-bcad-ecde5b997cd7
+		summarizeBy: none
+		sourceColumn: reorder_point
+
+	partition InventoryPolicy = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "\InventoryPolicy.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    #"Promoted headers" = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    #"Changed types" = Table.TransformColumnTypes(#"Promoted headers", {{"StockCode", type text}, {"Description", type text}, {"ABC", type text}, {"XYZ", type text}, {"method", type text}, {"WAPE", type number}, {"forecast_per_week", Int64.Type}, {"error_std", Int64.Type}, {"service_level", type number}, {"z", type number}, {"safety_stock", Int64.Type}, {"reorder_point", Int64.Type}}, "en-US"),
+				    #"Added case-safe ProductKey" = Table.AddColumn(#"Changed types", "ProductKey", each if [StockCode] <> Text.Upper([StockCode]) then Text.Upper([StockCode]) & " (lc)" else [StockCode], type text)
+				in
+				    #"Added case-safe ProductKey"
+

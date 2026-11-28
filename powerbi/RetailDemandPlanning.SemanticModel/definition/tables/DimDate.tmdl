@@ -1,0 +1,58 @@
+/// Calendar 2010-12-06 to 2011-12-04 (DAX calculated table), marked as the date table.
+table DimDate
+	lineageTag: 1487635b-8280-4406-b5e6-68f5c64032d1
+	dataCategory: Time
+
+	column Date
+		dataType: dateTime
+		isKey
+		formatString: yyyy-mm-dd
+		lineageTag: 46ee8b6b-2f14-4aea-8ac9-b924dc31b40f
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Date]
+
+	/// Monday of the week (WEEKDAY type 3: Monday = 0).
+	column WeekStart
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 59e8cbd2-d4c5-474a-b40e-a001ddafd263
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [WeekStart]
+
+	column Year
+		dataType: int64
+		formatString: 0
+		lineageTag: d900aaab-e9a8-45e3-802e-2b4f144a8e09
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Year]
+
+	column MonthNo
+		dataType: int64
+		formatString: 0
+		lineageTag: 24e9988b-c82e-4ef1-9193-a40759fffd38
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [MonthNo]
+
+	column Month
+		dataType: string
+		lineageTag: 11abd0dd-7653-46ce-9938-26c3b2508178
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Month]
+		sortByColumn: MonthNo
+
+	partition DimDate = calculated
+		mode: import
+		source =
+				ADDCOLUMNS (
+				    CALENDAR ( DATE ( 2010, 12, 6 ), DATE ( 2011, 12, 4 ) ),
+				    "WeekStart", [Date] - WEEKDAY ( [Date], 3 ),
+				    "Year", YEAR ( [Date] ),
+				    "MonthNo", MONTH ( [Date] ),
+				    "Month", FORMAT ( [Date], "MMM yyyy" )
+				)
+

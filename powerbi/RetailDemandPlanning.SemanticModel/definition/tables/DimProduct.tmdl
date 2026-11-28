@@ -1,0 +1,74 @@
+/// One row per product: description, ABC (revenue) and XYZ (demand variability) class (3,878 rows).
+table DimProduct
+	lineageTag: b9fab8c4-75a1-4ea7-ac28-c67c8ed75fb9
+
+	column StockCode
+		dataType: string
+		lineageTag: c54b8580-9c82-49a1-9514-d6e453354c71
+		summarizeBy: none
+		sourceColumn: StockCode
+
+	/// Case-safe product key used by all relationships (see FactWeeklySales[ProductKey]).
+	column ProductKey
+		dataType: string
+		isHidden
+		lineageTag: 0d73336b-a14e-47aa-8165-6c73ee5d5940
+		summarizeBy: none
+		sourceColumn: ProductKey
+
+	column Description
+		dataType: string
+		lineageTag: 0df96201-b9cf-49e3-a216-1226a76ca48a
+		summarizeBy: none
+		sourceColumn: Description
+
+	column ABC
+		dataType: string
+		lineageTag: 2239e9e4-6c6f-4d87-a6f3-f97dae5b6fec
+		summarizeBy: none
+		sourceColumn: ABC
+
+	column XYZ
+		dataType: string
+		lineageTag: 1215969b-da99-462d-92c8-3fd690a33a52
+		summarizeBy: none
+		sourceColumn: XYZ
+
+	column CV
+		dataType: double
+		formatString: 0.00
+		lineageTag: d4576970-b3e5-48da-a30d-4d2181a8070b
+		summarizeBy: none
+		sourceColumn: CV
+
+	column AnnualRevenue
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 12cf8e39-568d-4057-b74a-7faed3c8af26
+		summarizeBy: sum
+		sourceColumn: AnnualRevenue
+
+	column ABC_XYZ
+		dataType: string
+		lineageTag: edcd5ec9-29b0-468c-b461-10fa7ee04ed2
+		summarizeBy: none
+		sourceColumn: ABC_XYZ
+
+	column InTop20
+		dataType: boolean
+		lineageTag: 3f773eaf-db51-4994-9b20-479787174202
+		summarizeBy: none
+		sourceColumn: InTop20
+
+	partition DimProduct = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "\DimProduct.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    #"Promoted headers" = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    #"Changed types" = Table.TransformColumnTypes(#"Promoted headers", {{"StockCode", type text}, {"Description", type text}, {"ABC", type text}, {"XYZ", type text}, {"CV", type number}, {"AnnualRevenue", type number}, {"ABC_XYZ", type text}, {"InTop20", type logical}}, "en-US"),
+				    #"Removed blank rows" = Table.SelectRows(#"Changed types", each [StockCode] <> null and [StockCode] <> ""),
+				    #"Added case-safe ProductKey" = Table.AddColumn(#"Removed blank rows", "ProductKey", each if [StockCode] <> Text.Upper([StockCode]) then Text.Upper([StockCode]) & " (lc)" else [StockCode], type text)
+				in
+				    #"Added case-safe ProductKey"
+

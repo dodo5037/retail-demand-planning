@@ -1,0 +1,79 @@
+/// Home table for all DAX measures.
+table _Measures
+	lineageTag: 4fae19ef-4faa-421b-b6f0-b56ca8ae28be
+
+	/// Total sales revenue (GBP).
+	measure Revenue = SUM ( FactWeeklySales[Revenue] )
+		formatString: \£#,0.00
+		lineageTag: daee162f-358b-406e-8cdc-f657a7621052
+
+	/// Total units sold.
+	measure Units = SUM ( FactWeeklySales[Units] )
+		formatString: #,0
+		lineageTag: 69525b20-f8b7-46f2-9209-0dd504601ed9
+
+	/// Number of distinct products with sales (uses the case-safe ProductKey so 85123A and 85123a count as two products).
+	measure 'Products Sold' = DISTINCTCOUNT ( FactWeeklySales[ProductKey] )
+		formatString: #,0
+		lineageTag: 92bd5ab5-2d90-47bd-a385-02c8bf6074c4
+
+	/// Number of products in DimProduct (used for the ABC x XYZ matrix).
+	measure Products = COUNTROWS ( DimProduct )
+		formatString: #,0
+		lineageTag: 5b3d3c66-c566-45cf-a53a-7a3215f38115
+
+	/// Actual units in the backtest weeks.
+	measure Actual = SUM ( FactForecastBacktest[Actual] )
+		formatString: #,0
+		lineageTag: e7fc1312-6385-4919-9f77-8061b9c3a67f
+
+	/// Forecast units in the backtest weeks.
+	measure Forecast = SUM ( FactForecastBacktest[Forecast] )
+		formatString: #,0
+		lineageTag: 13a7b7b4-45df-4252-a147-3e3417ea019f
+
+	/// Sum of absolute forecast errors.
+	measure 'Abs Error' = SUM ( FactForecastBacktest[AbsError] )
+		formatString: #,0
+		lineageTag: 9d3d25a8-4b34-4209-a1b2-0373ef8b78c7
+
+	/// Weighted absolute percentage error: total absolute error / total actual demand. Lower is better.
+	measure WAPE = DIVIDE ( [Abs Error], [Actual] )
+		formatString: 0.0%
+		lineageTag: 96debc1c-29bc-4043-b4c3-eaa38050a522
+
+	/// (Forecast - Actual) / Actual. Negative = under-forecast, which risks stock-outs.
+	measure Bias = DIVIDE ( [Forecast] - [Actual], [Actual] )
+		formatString: 0.0%
+		lineageTag: 832ece8e-3cf4-4605-bbeb-720c304e6734
+
+	/// WAPE of the Naive method (repeat last week), the baseline. REMOVEFILTERS(DimMethod) also clears the MethodOrder sort column, which Power BI adds to visual queries.
+	measure 'Naive WAPE' = CALCULATE ( [WAPE], REMOVEFILTERS ( DimMethod ), DimMethod[Method] = "Naive" )
+		formatString: 0.0%
+		lineageTag: d893fdcb-aea0-4033-848e-c83015c56ea9
+
+	/// Relative change in WAPE vs the Naive baseline. Negative = better than naive.
+	measure 'Error vs Naive' = DIVIDE ( [WAPE] - [Naive WAPE], [Naive WAPE] )
+		formatString: 0.0%
+		lineageTag: 80699c82-0a89-456b-8ca9-a6d86e438575
+
+	/// Share of total revenue across all products.
+	measure 'Revenue Share' = DIVIDE ( [Revenue], CALCULATE ( [Revenue], ALL ( DimProduct ) ) )
+		formatString: 0.0%
+		lineageTag: c5f5c276-6a75-41e9-a492-515725b151d7
+
+	column Value
+		dataType: string
+		isHidden
+		lineageTag: a79cf418-5fc8-4b22-a8e8-9a8ad3309ac1
+		summarizeBy: none
+		sourceColumn: Value
+
+	partition _Measures = m
+		mode: import
+		source =
+				let
+				    Source = #table(type table [Value = text], {})
+				in
+				    Source
+

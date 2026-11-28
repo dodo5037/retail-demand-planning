@@ -1,0 +1,8 @@
+/// Folder that holds the CSV files. Power Query cannot resolve paths relative to the .pbip, so set this one parameter to where you cloned the repo (Home > Transform data > Edit parameters).
+expression DataFolder = "C:\path\to\retail-demand-planning\powerbi\data" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 3fea13cf-3cd6-4030-9ec4-9b57c41bb09e
+
+	annotation PBI_ResultType = Text
+
+	annotation PBI_NavigationStepName = Navigation
+

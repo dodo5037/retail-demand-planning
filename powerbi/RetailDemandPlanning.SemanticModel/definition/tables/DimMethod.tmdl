@@ -1,0 +1,34 @@
+/// The 4 forecasting methods, in order.
+table DimMethod
+	lineageTag: 5f92ab37-51c2-498b-add9-b727a7301e48
+
+	column Method
+		dataType: string
+		lineageTag: 2bfc63f5-26a7-4b8c-a8bc-b6c75f1cec2d
+		summarizeBy: none
+		sourceColumn: Method
+		sortByColumn: MethodOrder
+
+	column MethodOrder
+		dataType: int64
+		formatString: 0
+		lineageTag: aec6e061-1ea1-49ff-aed0-6ffc761ade1c
+		summarizeBy: none
+		sourceColumn: MethodOrder
+
+	column MethodLong
+		dataType: string
+		lineageTag: 35174100-3525-466b-8103-ac8dbf14eb17
+		summarizeBy: none
+		sourceColumn: MethodLong
+
+	partition DimMethod = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "\DimMethod.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    #"Promoted headers" = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    #"Changed types" = Table.TransformColumnTypes(#"Promoted headers", {{"Method", type text}, {"MethodOrder", Int64.Type}, {"MethodLong", type text}}, "en-US")
+				in
+				    #"Changed types"
+

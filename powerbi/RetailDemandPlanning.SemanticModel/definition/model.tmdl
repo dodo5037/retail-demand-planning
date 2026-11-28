@@ -1,0 +1,25 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+	valueFilterBehavior: independent
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_QueryOrder = ["DataFolder","FactWeeklySales","FactForecastBacktest","DimProduct","DimMethod","InventoryPolicy","_Measures"]
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table _Measures
+ref table FactWeeklySales
+ref table FactForecastBacktest
+ref table DimProduct
+ref table DimMethod
+ref table DimDate
+ref table InventoryPolicy
+
+ref cultureInfo en-US
+

@@ -3,3 +3,7 @@ __pycache__/
 .DS_Store
 data/raw/
 data/processed/
+
+# Power BI local files
+powerbi/**/.pbi/cache.abf
+powerbi/**/.pbi/localSettings.json

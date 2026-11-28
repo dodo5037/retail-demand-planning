@@ -1,0 +1,168 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "ipTable",
+  "position": {
+    "x": 780,
+    "y": 110,
+    "z": 3,
+    "height": 940,
+    "width": 1100,
+    "tabOrder": 3
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "InventoryPolicy"
+                    }
+                  },
+                  "Property": "Description"
+                }
+              },
+              "queryRef": "InventoryPolicy.Description",
+              "nativeQueryRef": "Description"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "InventoryPolicy"
+                    }
+                  },
+                  "Property": "ABC"
+                }
+              },
+              "queryRef": "InventoryPolicy.ABC",
+              "nativeQueryRef": "ABC"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "InventoryPolicy"
+                    }
+                  },
+                  "Property": "XYZ"
+                }
+              },
+              "queryRef": "InventoryPolicy.XYZ",
+              "nativeQueryRef": "XYZ"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "InventoryPolicy"
+                    }
+                  },
+                  "Property": "method"
+                }
+              },
+              "queryRef": "InventoryPolicy.method",
+              "nativeQueryRef": "method"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "InventoryPolicy"
+                    }
+                  },
+                  "Property": "forecast_per_week"
+                }
+              },
+              "queryRef": "InventoryPolicy.forecast_per_week",
+              "nativeQueryRef": "forecast_per_week"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "InventoryPolicy"
+                    }
+                  },
+                  "Property": "safety_stock"
+                }
+              },
+              "queryRef": "InventoryPolicy.safety_stock",
+              "nativeQueryRef": "safety_stock"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "InventoryPolicy"
+                    }
+                  },
+                  "Property": "reorder_point"
+                }
+              },
+              "queryRef": "InventoryPolicy.reorder_point",
+              "nativeQueryRef": "reorder_point"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "InventoryPolicy"
+                  }
+                },
+                "Property": "reorder_point"
+              }
+            },
+            "direction": "Descending"
+          }
+        ]
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "14D"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Top 20 products: safety stock and reorder point'"
+                }
+              }
+            },
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}
